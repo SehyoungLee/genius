@@ -96,13 +96,14 @@
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: hidden;
       background: #f8fafc;
+      margin-bottom: 24px;
     }
     .guide-img-wrap img {
       display: block;
       width: 100%;
       height: auto;
+      border-radius: 7px;
     }
     .hl {
       position: absolute;
@@ -122,18 +123,18 @@
       white-space: nowrap;
       box-shadow: 0 1px 4px rgba(0,0,0,0.2);
     }
-    /* ① 영재 미표시 체크박스 (살짝 여유 있게 조정) */
-    .hl-1 { left: 77.2%; top: 21%; width: 2.0%; height: 11%; }
+    /* ① 영재 미표시 체크박스 (오른쪽으로 살짝 이동) */
+    .hl-1 { left: 77.8%; top: 21%; width: 2.0%; height: 11%; }
     .hl-1 .hl-label { top: -22px; left: -18px; }
     /* ② 조회 버튼 */
     .hl-2 { left: 94.8%; top: 17%; width: 4.8%; height: 19%; }
     .hl-2 .hl-label { top: -22px; right: 0; }
-    /* ③ 영재교육 기록사항 입력 칸 */
+    /* ③ 영재교육 기록사항 입력 칸 (라벨을 네모 아래로 이동) */
     .hl-3 { left: 80.5%; top: 78%; width: 19.0%; height: 19%; }
-    .hl-3 .hl-label { top: -22px; left: 0; }
+    .hl-3 .hl-label { bottom: -24px; left: 0; }
 
     .summary {
-      display: none; justify-content: space-between; align-items: center;
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
       padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-weight: 600;
     }
@@ -236,6 +237,7 @@
           <span class="guide-step">① '영재 미표시' 체크 해제</span>
           <span class="guide-step">② 우측 '조회' 버튼 클릭</span>
           <span class="guide-step">③ 오른쪽 '영재교육 기록사항' 란에 기재</span>
+          <span class="guide-step">④ 아래 '복사' 버튼 클릭 후 나이스에 그대로 붙여넣기</span>
         </div>
         <div class="guide-img-wrap">
           <img src="neis-guide.png" alt="나이스 영재교육 기록사항 입력 방법 안내" onerror="this.parentElement.style.display='none'" />
@@ -393,7 +395,8 @@
       const updateSummary = () => {
         const doneCount = document.querySelectorAll('.done-checkbox:checked').length;
         summaryBar.style.display = 'flex';
-        document.getElementById('summaryTeacher').textContent = `${teacher} 선생님 담당 학생`;
+        document.getElementById('summaryTeacher').textContent =
+          `${teacher} 선생님 담당 학생 (아래 '복사' 버튼 클릭 후 나이스에 그대로 붙여넣기 하세요)`;
         document.getElementById('summaryCount').textContent = `완료 ${doneCount} / ${rows.length}명`;
       };
 
