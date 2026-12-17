@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영재교육 생기부 입력 도우미</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --done: #16a34a;
+      --pending: #d97706;
+      --warn: #7c3aed;
+      --warn-bg: #f3e8ff;
+      --pending-bg: #fef3c7;
+      --done-bg: #dcfce7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; padding: 12px 16px; border: 1px solid var(--border);
+      background: #e9edf3; color: var(--muted); border-radius: 10px;
+      font-size: 0.98rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    header { background: var(--card); padding: 24px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+    .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"], input[type="password"] {
+      flex: 1; min-width: 200px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px; font-size: 1rem;
+    }
+    button.btn-primary {
+      padding: 12px 22px; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button.btn-primary:hover { background: #1d4ed8; }
+    button.btn-outline {
+      padding: 8px 12px; background: #fff; border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    button.btn-outline.active { background: #1f2937; color: #fff; border-color: #1f2937; }
+
+    /* 나이스 입력 안내 박스 */
+    .guide-box {
+      display: none;
+      background: #fff;
+      border: 2px solid #dc2626;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(220,38,38,0.08);
+    }
+    .guide-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 8px;
+    }
+    .guide-path {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .guide-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .guide-step {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .guide-img-wrap {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .guide-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hl {
+      position: absolute;
+      border: 3px solid #dc2626;
+      border-radius: 6px;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.8);
+      pointer-events: none;
+    }
+    .hl-label {
+      position: absolute;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .hl-1 { left: 74.5%; top: 19%; width: 7.2%; height: 15%; }
+    .hl-1 .hl-label { top: -22px; left: 0; }
+    .hl-2 { left: 94.8%; top: 17%; width: 4.8%; height: 19%; }
+    .hl-2 .hl-label { top: -22px; right: 0; }
+    .hl-3 { left: 82.1%; top: 69%; width: 17.5%; height: 28%; }
+    .hl-3 .hl-label { top: -22px; left: 0; }
+
+    .summary {
+      display: none; justify-content: space-between; align-items: center;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-weight: 600;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .card.is-done { border-left: 5px solid var(--done); background: #f9fffb; }
+    .card.is-pending { border-left: 5px solid var(--pending); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .student-info { font-size: 1.05rem; font-weight: 700; }
+    .badge { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .badge.done { background: var(--done-bg); color: var(--done); }
+    .badge.pending { background: var(--pending-bg); color: var(--pending); }
+    .item-label { font-size: 0.9rem; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+    .content-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .content-text { font-size: 0.95rem; line-height: 1.5; word-break: keep-all; }
+    .btn-copy {
+      flex-shrink: 0; padding: 8px 12px; background: #fff; border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .btn-copy:hover { background: #f1f5f9; }
+    .actions { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+    label.check-label {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.95rem; user-select: none;
+    }
+    label.check-label input { width: 18px; height: 18px; accent-color: var(--done); cursor: pointer; }
+    .msg { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .saving { font-size: 0.82rem; color: var(--muted); }
+
+    .hidden { display: none !important; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-card .num { font-size: 1.6rem; font-weight: 800; margin-top: 4px; }
+    .stat-card .lbl { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .panel h2 { margin: 0; font-size: 1.08rem; }
+    .teacher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .t-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      background: #f8fafc; cursor: pointer; transition: 0.15s;
+    }
+    .t-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); border-color: var(--primary); }
+    .t-card.all-done { background: #f0fdf4; border-color: #bbf7d0; }
+    .t-card.selected { border: 2px solid var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .t-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
+    .bar-bg { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--done); transition: width 0.3s; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+    .copy-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: #f1f5f9; color: #475569;
+    }
+    .copy-pill.copied-pending { background: var(--warn-bg); color: var(--warn); }
+    .status-toggle {
+      border: none; padding: 5px 10px; border-radius: 999px; font-size: 0.82rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .status-toggle.done { background: var(--done-bg); color: var(--done); }
+    .status-toggle.pending { background: var(--pending-bg); color: var(--pending); }
+    .selected-teacher-bar {
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.92rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabTeacher" onclick="switchTab('teacher')">교사 입력 확인</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">관리자 현황판</button>
+    </div>
+
+    <!-- 교사 탭 -->
+    <div id="viewTeacher">
+      <header>
+        <h1>영재교육 이수 결과 생기부 입력 도우미</h1>
+        <p class="sub">성함을 입력하고 조회하면 본인 담당 학생 목록이 표시됩니다. 나이스 입력 후 완료 체크해 주세요.</p>
+        <div class="search-box">
+          <input type="text" id="teacherInput" placeholder="예: 이세형" list="teacherList" />
+          <datalist id="teacherList"></datalist>
+          <button class="btn-primary" onclick="loadStudents()">조회하기</button>
+        </div>
+      </header>
+
+      <!-- 이름 조회 시 상단에 뜨는 나이스 입력 안내 -->
+      <div id="neisGuideBox" class="guide-box">
+        <div class="guide-title">※ 나이스(NEIS) 입력 위치 안내</div>
+        <div class="guide-path">나이스 입력 위치: 교과담임 → 성적 → 성적처리 → 과목별세부능력및특기사항</div>
+        <div class="guide-steps">
+          <span class="guide-step">① '영재 미표시' 체크 해제</span>
+          <span class="guide-step">② 우측 '조회' 버튼 클릭</span>
+          <span class="guide-step">③ 오른쪽 '영재교육 기록사항' 란에 기재</span>
+        </div>
+        <div class="guide-img-wrap">
+          <img src="neis-guide.png" alt="나이스 영재교육 기록사항 입력 방법 안내" onerror="this.parentElement.style.display='none'" />
+          <div class="hl hl-1"><span class="hl-label">① 체크 해제</span></div>
+          <div class="hl hl-2"><span class="hl-label">② 조회</span></div>
+          <div class="hl hl-3"><span class="hl-label">③ 여기에 기재</span></div>
+        </div>
+      </div>
+
+      <div id="summaryBar" class="summary">
+        <span id="summaryTeacher"></span>
+        <span id="summaryCount"></span>
+      </div>
+
+      <div id="listArea">
+        <div class="msg">성함을 입력하고 조회 버튼을 눌러주세요.</div>
+      </div>
+    </div>
+
+    <!-- 관리자 탭 -->
+    <div id="viewAdmin" class="hidden">
+      <header id="adminLoginBox">
+        <h1>관리자 로그인</h1>
+        <p class="sub">전체 교사별 입력 현황을 확인하려면 PIN 번호를 입력하세요.</p>
+        <div class="search-box">
+          <input type="password" id="adminPinInput" placeholder="PIN 번호 입력" maxlength="8" inputmode="numeric" />
+          <button class="btn-primary" onclick="loginAdmin()">확인</button>
+        </div>
+      </header>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="lbl">전체 건수</div><div class="num" id="statTotal">0</div></div>
+          <div class="stat-card"><div class="lbl">입력 완료</div><div class="num" id="statDone" style="color:var(--done)">0</div></div>
+          <div class="stat-card"><div class="lbl">미입력</div><div class="num" id="statPending" style="color:var(--pending)">0</div></div>
+          <div class="stat-card"><div class="lbl">복사 후 미입력</div><div class="num" id="statCopiedPending" style="color:var(--warn)">0</div></div>
+          <div class="stat-card"><div class="lbl">전체 완료율</div><div class="num" id="statRate" style="color:var(--primary)">0%</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>교사별 입력 현황 <span style="font-size:0.82rem; font-weight:500; color:var(--muted);">(선생님 클릭 시 아래 목록 필터링)</span></h2>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-outline" style="color:#dc2626; border-color:#fecaca;" onclick="resetAllCopyCounts()">전체 복사 횟수 초기화</button>
+              <button class="btn-outline" onclick="loadAdminData()">새로고침</button>
+            </div>
+          </div>
+          <div class="teacher-grid" id="teacherStatsGrid"></div>
+        </div>
+
+        <div class="panel" id="adminListPanel">
+          <div class="panel-header">
+            <h2 id="adminListTitle">학생별 전체 목록</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-outline active" id="fltAll" onclick="setAdminFilter('all')">전체</button>
+              <button class="btn-outline" id="fltPending" onclick="setAdminFilter('pending')">미입력만</button>
+              <button class="btn-outline" id="fltCopiedPending" onclick="setAdminFilter('copiedPending')">복사 후 미입력</button>
+              <button class="btn-outline" id="fltDone" onclick="setAdminFilter('done')">입력 완료만</button>
+            </div>
+          </div>
+          <div id="selectedTeacherBar" class="selected-teacher-bar">
+            <span id="selectedTeacherText"></span>
+            <button class="btn-outline" onclick="clearSelectedTeacher()">전체 교사 보기</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>입력 교사</th>
+                  <th>학년-반-번호</th>
+                  <th>이름</th>
+                  <th>입력 항목</th>
+                  <th>복사 횟수</th>
+                  <th>상태 (클릭 시 변경)</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVN63o2fWRQqm7NfdeZo4FkxWj0yUtHTEvikmiXTMAH7affmki5fVWat7uyf97alP1AQ/exec';
+
+    let adminPin = '';
+    let adminRows = [];
+    let adminFilter = 'all';
+    let selectedTeacher = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.ok && data.teachers) {
+          document.getElementById('teacherList').innerHTML =
+            data.teachers.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
+        }
+      } catch (e) {
+        console.error('교사 목록 불러오기 실패', e);
+      }
+
+      document.getElementById('teacherInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadStudents();
+      });
+      document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginAdmin();
+      });
+    });
+
+    function switchTab(tab) {
+      const isTeacher = tab === 'teacher';
+      document.getElementById('tabTeacher').classList.toggle('active', isTeacher);
+      document.getElementById('tabAdmin').classList.toggle('active', !isTeacher);
+      document.getElementById('viewTeacher').classList.toggle('hidden', !isTeacher);
+      document.getElementById('viewAdmin').classList.toggle('hidden', isTeacher);
+    }
+
+    // ===== 교사 기능 =====
+    async function loadStudents() {
+      const teacher = document.getElementById('teacherInput').value.trim();
+      const listArea = document.getElementById('listArea');
+      if (!teacher) {
+        alert('성함을 입력해 주세요.');
+        return;
+      }
+
+      listArea.innerHTML = '<div class="msg">불러오는 중...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?teacher=${encodeURIComponent(teacher)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '조회 실패');
+        renderRows(teacher, data.rows);
+      } catch (err) {
+        listArea.innerHTML = `<div class="msg">오류가 발생했습니다: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderRows(teacher, rows) {
+      const summaryBar = document.getElementById('summaryBar');
+      const guideBox = document.getElementById('neisGuideBox');
+      const listArea = document.getElementById('listArea');
+
+      if (!rows.length) {
+        summaryBar.style.display = 'none';
+        guideBox.style.display = 'none';
+        listArea.innerHTML = `<div class="msg">'${escapeHtml(teacher)}' 선생님에게 배정된 학생이 없습니다.</div>`;
+        return;
+      }
+
+      guideBox.style.display = 'block';
+
+      const updateSummary = () => {
+        const doneCount = document.querySelectorAll('.done-checkbox:checked').length;
+        summaryBar.style.display = 'flex';
+        document.getElementById('summaryTeacher').textContent = `${teacher} 선생님 담당 학생`;
+        document.getElementById('summaryCount').textContent = `완료 ${doneCount} / ${rows.length}명`;
+      };
+
+      listArea.innerHTML = rows.map(r => {
+        const isDone = r.status === '입력 완료';
+        const copyCount = Number(r.copyCount) || 0;
+        return `
+          <div class="card ${isDone ? 'is-done' : 'is-pending'}" id="card-${r.rowNumber}">
+            <div class="card-top">
+              <div class="student-info">${escapeHtml(r.grade)}학년 ${escapeHtml(r.classNum)}반 ${escapeHtml(r.studentNum)}번 ${escapeHtml(r.name)}</div>
+              <span class="badge ${isDone ? 'done' : 'pending'}" id="badge-${r.rowNumber}">${isDone ? '입력 완료' : '미입력'}</span>
+            </div>
+            <div class="item-label">입력 항목: ${escapeHtml(r.item)}</div>
+            <div class="content-box">
+              <div class="content-text" id="text-${r.rowNumber}">${escapeHtml(r.content)}</div>
+              <button class="btn-copy" data-count="${copyCount}" onclick="copyText(${r.rowNumber}, this)">
+                ${copyCount > 0 ? `복사 (${copyCount})` : '복사'}
+              </button>
+            </div>
+            <div class="actions">
+              <label class="check-label">
+                <input type="checkbox" class="done-checkbox" ${isDone ? 'checked' : ''} onchange="toggleStatus(${r.rowNumber}, this)" />
+                생기부 입력 완료
+              </label>
+              <span class="saving" id="saving-${r.rowNumber}"></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateSummary();
+      window._updateSummary = updateSummary;
+    }
+
+    async function toggleStatus(rowNumber, checkbox) {
+      const status = checkbox.checked ? '입력 완료' : '미입력';
+      const savingEl = document.getElementById(`saving-${rowNumber}`);
+      const card = document.getElementById(`card-${rowNumber}`);
+      const badge = document.getElementById(`badge-${rowNumber}`);
+
+      checkbox.disabled = true;
+      savingEl.textContent = '시트 저장 중...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ rowNumber, status })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '저장 실패');
+
+        card.className = `card ${status === '입력 완료' ? 'is-done' : 'is-pending'}`;
+        badge.className = `badge ${status === '입력 완료' ? 'done' : 'pending'}`;
+        badge.textContent = status;
+        savingEl.textContent = '저장 완료 ✓';
+        setTimeout(() => savingEl.textContent = '', 2000);
+        if (window._updateSummary) window._updateSummary();
+      } catch (err) {
+        checkbox.checked = !checkbox.checked;
+        savingEl.textContent = '';
+        alert('시트 업데이트 실패: ' + err.message);
+      } finally {
+        checkbox.disabled = false;
+      }
+    }
+
+    async function copyText(rowNumber, btn) {
+      const text = document.getElementById(`text-${rowNumber}`).innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        const currentCount = Number(btn.dataset.count) || 0;
+        const nextCount = currentCount + 1;
+        btn.dataset.count = nextCount;
+        btn.textContent = '복사됨!';
+        setTimeout(() => {
+          btn.textContent = `복사 (${btn.dataset.count})`;
+        }, 1200);
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'copy', rowNumber })
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.ok && typeof data.copyCount === 'number') {
+              btn.dataset.count = data.copyCount;
+              if (btn.textContent !== '복사됨!') {
+                btn.textContent = `복사 (${data.copyCount})`;
+              }
+            }
+          })
+          .catch(e => console.error('복사 횟수 저장 실패', e));
+      } catch (e) {
+        alert('복사에 실패했습니다. 문구를 직접 드래그해서 복사해 주세요.');
+      }
+    }
+
+    // ===== 관리자 기능 =====
+    async function loginAdmin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) {
+        alert('PIN 번호를 입력하세요.');
+        return;
+      }
+      adminPin = pin;
+      const ok = await loadAdminData();
+      if (ok) {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+      }
+    }
+
+    async function loadAdminData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?mode=admin&pin=${encodeURIComponent(adminPin)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          alert(data.error || '인증 실패');
+          return false;
+        }
+        adminRows = data.rows || [];
+        renderAdmin();
+        return true;
+      } catch (err) {
+        alert('데이터를 불러오지 못했습니다: ' + err.message);
+        return false;
+      }
+    }
+
+    function selectTeacher(teacherName) {
+      if (selectedTeacher === teacherName) {
+        selectedTeacher = '';
+      } else {
+        selectedTeacher = teacherName;
+      }
+      renderAdmin();
+      if (selectedTeacher) {
+        document.getElementById('adminListPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function clearSelectedTeacher() {
+      selectedTeacher = '';
+      renderAdmin();
+    }
+
+    function setAdminFilter(flt) {
+      adminFilter = flt;
+      document.getElementById('fltAll').classList.toggle('active', flt === 'all');
+      document.getElementById('fltPending').classList.toggle('active', flt === 'pending');
+      document.getElementById('fltCopiedPending').classList.toggle('active', flt === 'copiedPending');
+      document.getElementById('fltDone').classList.toggle('active', flt === 'done');
+      renderAdminTable();
+    }
+
+    function renderAdmin() {
+      const total = adminRows.length;
+      const done = adminRows.filter(r => r.status === '입력 완료').length;
+      const pending = total - done;
+      const copiedPending = adminRows.filter(r => r.status !== '입력 완료' && (Number(r.copyCount) || 0) > 0).length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statCopiedPending').textContent = copiedPending;
+      document.getElementById('statRate').textContent = `${rate}%`;
+
+      const map = {};
+      adminRows.forEach(r => {
+        if (!map[r.teacher]) map[r.teacher] = { teacher: r.teacher, total: 0, done: 0 };
+        map[r.teacher].total++;
+        if (r.status === '입력 완료') map[r.teacher].done++;
+      });
+
+      const list = Object.values(map).sort((a, b) => {
+        const remA = a.total - a.done;
+        const remB = b.total - b.done;
+        return remB - remA || a.teacher.localeCompare(b.teacher);
+      });
+
+      document.getElementById('teacherStatsGrid').innerHTML = list.map(t => {
+        const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
+        const allDone = t.done === t.total;
+        const isSelected = selectedTeacher === t.teacher;
+        return `
+          <div class="t-card ${allDone ? 'all-done' : ''} ${isSelected ? 'selected' : ''}" onclick="selectTeacher(${JSON.stringify(t.teacher).replace(/"/g, '&quot;')})" title="클릭하면 ${escapeHtml(t.teacher)} 선생님 학생 목록만 표시">
+            <div class="t-top">
+              <span>${escapeHtml(t.teacher)} 선생님</span>
+              <span style="color:${allDone ? 'var(--done)' : 'var(--pending)'}">${t.done} / ${t.total}</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const bar = document.getElementById('selectedTeacherBar');
+      const title = document.getElementById('adminListTitle');
+      if (selectedTeacher) {
+        bar.style.display = 'flex';
+        document.getElementById('selectedTeacherText').textContent = `${selectedTeacher} 선생님 담당 학생 목록 표시 중`;
+        title.textContent = `${selectedTeacher} 선생님 학생 목록`;
+      } else {
+        bar.style.display = 'none';
+        title.textContent = '학생별 전체 목록';
+      }
+
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const filtered = adminRows.filter(r => {
+        if (selectedTeacher && r.teacher !== selectedTeacher) return false;
+        const isDone = r.status === '입력 완료';
+        const copyCount = Number(r.copyCount) || 0;
+        if (adminFilter === 'pending') return !isDone;
+        if (adminFilter === 'copiedPending') return !isDone && copyCount > 0;
+        if (adminFilter === 'done') return isDone;
+        return true;
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">해당하는 항목이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const isDone = r.status === '입력 완료';
+        const copyCount = Number(r.copyCount) || 0;
+        const isCopiedPending = !isDone && copyCount > 0;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.teacher)}</strong></td>
+            <td>${escapeHtml(r.grade)}-${escapeHtml(r.classNum)}-${escapeHtml(r.studentNum)}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td style="white-space:normal; min-width:220px;">${escapeHtml(r.item)}</td>
+            <td>
+              <span class="copy-pill ${isCopiedPending ? 'copied-pending' : ''}">${copyCount}회</span>
+              ${copyCount > 0 ? `<button class="btn-outline" style="padding:2px 6px; font-size:0.75rem; margin-left:4px;" title="복사 횟수 0으로 초기화" onclick="resetSingleCopy(${r.rowNumber})">×</button>` : ''}
+            </td>
+            <td>
+              <button class="status-toggle ${isDone ? 'done' : 'pending'}" onclick="toggleAdminStatus(${r.rowNumber}, '${isDone ? '미입력' : '입력 완료'}', this)">
+                ${isDone ? '입력 완료' : '미입력'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleAdminStatus(rowNumber, nextStatus, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ rowNumber, status: nextStatus })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '저장 실패');
+
+        const target = adminRows.find(r => r.rowNumber === rowNumber);
+        if (target) target.status = nextStatus;
+        renderAdmin();
+      } catch (err) {
+        alert('변경 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function resetSingleCopy(rowNumber) {
+      if (!confirm('이 학생의 복사 횟수를 0으로 초기화할까요?')) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'resetCopy', rowNumber, pin: adminPin })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '초기화 실패');
+
+        const target = adminRows.find(r => r.rowNumber === rowNumber);
+        if (target) target.copyCount = 0;
+        renderAdmin();
+      } catch (err) {
+        alert('초기화 실패: ' + err.message);
+      }
+    }
+
+    async function resetAllCopyCounts() {
+      if (!confirm('모든 학생의 복사 횟수를 0으로 초기화할까요?\n(입력 완료 여부는 그대로 유지됩니다.)')) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'resetAllCopies', pin: adminPin })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '초기화 실패');
+
+        adminRows.forEach(r => r.copyCount = 0);
+        renderAdmin();
+        alert('전체 복사 횟수가 0으로 초기화되었습니다.');
+      } catch (err) {
+        alert('초기화 실패: ' + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
