@@ -329,6 +329,23 @@
     let adminFilter = 'all';
     let selectedTeacher = '';
 
+    // 학년 → 반 → 번호 오름차순 정렬 함수 (숫자 기준)
+    function compareByGradeClassNum(a, b) {
+      const gradeA = parseInt(a.grade, 10) || 0;
+      const gradeB = parseInt(b.grade, 10) || 0;
+      if (gradeA !== gradeB) return gradeA - gradeB;
+
+      const classA = parseInt(a.classNum, 10) || 0;
+      const classB = parseInt(b.classNum, 10) || 0;
+      if (classA !== classB) return classA - classB;
+
+      const numA = parseInt(a.studentNum, 10) || 0;
+      const numB = parseInt(b.studentNum, 10) || 0;
+      if (numA !== numB) return numA - numB;
+
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         const res = await fetch(SCRIPT_URL);
@@ -389,6 +406,9 @@
         return;
       }
 
+      // 학년-반-번호 오름차순 정렬
+      const sortedRows = [...rows].sort(compareByGradeClassNum);
+
       guideBox.style.display = 'block';
 
       const updateSummary = () => {
@@ -396,10 +416,10 @@
         summaryBar.style.display = 'flex';
         document.getElementById('summaryTeacher').textContent =
           `${teacher} 선생님 담당 학생 (아래 '복사' 버튼 클릭 후 나이스에 그대로 붙여넣고 '생기부 입력 완료' 체크하기)`;
-        document.getElementById('summaryCount').textContent = `완료 ${doneCount} / ${rows.length}명`;
+        document.getElementById('summaryCount').textContent = `완료 ${doneCount} / ${sortedRows.length}명`;
       };
 
-      listArea.innerHTML = rows.map(r => {
+      listArea.innerHTML = sortedRows.map(r => {
         const isDone = r.status === '입력 완료';
         const copyCount = Number(r.copyCount) || 0;
         return `
@@ -609,15 +629,18 @@
     }
 
     function renderAdminTable() {
-      const filtered = adminRows.filter(r => {
-        if (selectedTeacher && r.teacher !== selectedTeacher) return false;
-        const isDone = r.status === '입력 완료';
-        const copyCount = Number(r.copyCount) || 0;
-        if (adminFilter === 'pending') return !isDone;
-        if (adminFilter === 'copiedPending') return !isDone && copyCount > 0;
-        if (adminFilter === 'done') return isDone;
-        return true;
-      });
+      const filtered = adminRows
+        .filter(r => {
+          if (selectedTeacher && r.teacher !== selectedTeacher) return false;
+          const isDone = r.status === '입력 완료';
+          const copyCount = Number(r.copyCount) || 0;
+          if (adminFilter === 'pending') return !isDone;
+          if (adminFilter === 'copiedPending') return !isDone && copyCount > 0;
+          if (adminFilter === 'done') return isDone;
+          return true;
+        })
+        // 학년-반-번호 오름차순 정렬
+        .sort(compareByGradeClassNum);
 
       const tbody = document.getElementById('adminTableBody');
       if (!filtered.length) {
